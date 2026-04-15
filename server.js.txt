@@ -1,0 +1,34 @@
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
+let users = [];
+
+// Trang web
+app.get("/", (req, res) => {
+    res.send(`
+    <h2>🎮 B88 Game đang chạy 🚀</h2>
+    <p>Mở nhiều máy để test</p>
+    `);
+});
+
+// Kết nối realtime
+io.on("connection", (socket) => {
+    console.log("User vào:", socket.id);
+
+    users.push({ id: socket.id, chip: 0 });
+
+    socket.on("disconnect", () => {
+        users = users.filter(u => u.id !== socket.id);
+    });
+});
+
+// PORT cho Render
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => {
+    console.log("Server chạy port", PORT);
+});
